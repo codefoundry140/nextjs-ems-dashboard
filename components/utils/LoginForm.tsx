@@ -20,8 +20,30 @@ import {
 } from "@/components/ui/select";
 import { useRouter } from "next/router";
 
+import supabase from "@/utils/supabase/server";
+import Link from "next/link";
+
 export default function LoginForm() {
     const router = useRouter();
+
+    const signIn = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const formData = new FormData(event.currentTarget);
+        const email = formData.get("email");
+        const password = formData.get("password");
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email: email as string,
+            password: password as string,
+        });
+
+        if (error) {
+            return router.push("/login");
+        }
+
+        return router.push("/");
+    };
 
     return (
         <Card className="mx-auto min-w-[400px]">
@@ -35,7 +57,7 @@ export default function LoginForm() {
                 <hr></hr>
             </CardHeader>
             <CardContent>
-                <div className="space-y-4">
+                <form className="space-y-4" onSubmit={signIn}>
                     <div className="space-y-4">
                         <Select>
                             <SelectTrigger className="w-full">
@@ -65,6 +87,7 @@ export default function LoginForm() {
                         </Label>
                         <Input
                             id="email"
+                            name="email"
                             placeholder="m@example.com"
                             required
                             type="email"
@@ -76,6 +99,7 @@ export default function LoginForm() {
                         </Label>
                         <Input
                             id="password"
+                            name="password"
                             placeholder="Min 8 characters"
                             required
                             type="password"
@@ -93,14 +117,28 @@ export default function LoginForm() {
                         />
                         <p className="text-base">Keep me Logged in</p>
                     </div>
-                    <Button
+                    {/* <Button
                         className="w-full space-y-4"
                         type="submit"
                         onClick={() => router.push("/")}
                     >
                         Login
+                    </Button> */}
+                    <Button className="w-full space-y-4" type="submit">
+                        Login
                     </Button>
-                </div>
+                    <div className="flex justify-start">
+                        <p>
+                            Already have an account?
+                            <Link
+                                href="/register"
+                                className="text-blue-500 ml-2"
+                            >
+                                Sign up
+                            </Link>
+                        </p>
+                    </div>
+                </form>
             </CardContent>
         </Card>
     );
